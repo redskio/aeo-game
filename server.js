@@ -10,7 +10,7 @@ app.use(express.json({ limit: '2mb' }));
 app.use(express.static('public'));
 
 const DATA_DIR = process.env.DATA_DIR || __dirname;
-const COHORTS = ['agm3', 'agm4'];
+const COHORTS = ['agm3', 'agm4', 'agm5'];
 
 const dataFile = cohort => path.join(DATA_DIR, `data-${cohort}.json`);
 
