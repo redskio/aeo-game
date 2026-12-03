@@ -12,6 +12,12 @@ app.use(express.static('public'));
 const DATA_DIR = process.env.DATA_DIR || __dirname;
 const COHORTS = ['agm3', 'agm4', 'agm5', 'agm6'];
 
+// 답변 생성은 품질이 중요해 gpt-4o 유지.
+// 채점은 고정 루브릭에 점수만 매기는 작업이라 mini로 충분하고,
+// 검색 1회당 팀 수만큼 호출되므로 비용 비중이 가장 크다.
+const ANSWER_MODEL = process.env.ANSWER_MODEL || 'gpt-4o';
+const JUDGE_MODEL  = process.env.JUDGE_MODEL  || 'gpt-4o-mini';
+
 const dataFile = cohort => path.join(DATA_DIR, `data-${cohort}.json`);
 
 function load(cohort) {
@@ -141,7 +147,7 @@ ${contextText}`;
 
   try {
     const response = await client.chat.completions.create({
-      model: 'gpt-4o',
+      model: ANSWER_MODEL,
       max_tokens: 1500,
       temperature: 0,
         seed: 42,
@@ -189,7 +195,7 @@ ${CRITERIA.map(c => `  "${c.name}": 점수,`).join('\n')}
   "한줄평": "기준에 비추어 가장 큰 강점과 약점 한 줄"
 }`;
       const r = await client.chat.completions.create({
-        model: 'gpt-4o',
+        model: JUDGE_MODEL,
         max_tokens: 800,
         temperature: 0,
         seed: 42,
